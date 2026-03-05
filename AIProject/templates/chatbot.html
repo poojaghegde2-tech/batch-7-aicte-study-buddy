@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Chatbot</title>
+    <style>
+        body {
+            background: #f8f9fc;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        #chatbox {
+            width: 60%;
+            margin: auto;
+            margin-top: 50px;
+        }
+
+        input {
+            width: 70%;
+            padding: 10px;
+        }
+
+        button {
+            padding: 10px;
+            background: #4e73df;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🤖 AI Study Assistant</h2>
+
+<div id="chatbox">
+    <input type="text" id="message">
+    <button onclick="sendMessage()">Send</button>
+    <p id="response"></p>
+</div>
+
+<script>
+function sendMessage(){
+    var message = document.getElementById("message").value;
+
+    fetch("/get_response", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: message})
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById("response").innerText = data.reply;
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Study Buddy Dashboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, button {
+            padding: 8px;
+            margin: 5px 0;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .progress-bar {
+            background: #ddd;
+            border-radius: 20px;
+            overflow: hidden;
+            height: 20px;
+        }
+
+        .progress-fill {
+            background: green;
+            height: 100%;
+            text-align: center;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📚 Study Buddy Dashboard</h1>
+
+<div class="card">
+    <h2>Add Study Hours</h2>
+    <form action="/add" method="POST">
+        <input type="text" name="subject" placeholder="Subject" required><br>
+        <input type="number" name="hours" placeholder="Hours" required><br>
+        <button type="submit">Add Study</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Add Exam</h2>
+    <form action="/add_exam" method="POST">
+        <input type="text" name="subject" placeholder="Exam Subject" required><br>
+        <input type="date" name="exam_date" required><br>
+        <button type="submit">Add Exam</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>📊 Productivity</h2>
+    <div class="progress-bar">
+        <div class="progress-fill" style="width: {{ productivity }}%;">
+            {{ productivity }}%
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>📈 Study Progress</h2>
+    <ul>
+        {% for subject in progress %}
+            <li>{{ subject[0] }} - {{ subject[1] }} hours</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="card">
+    <h2>📅 Exam Countdown</h2>
+    <ul>
+    {% for exam in exams %}
+        {% if exam[1] <= 3 %}
+            <li style="color: red; font-weight: bold;">
+                {{ exam[0] }} - {{ exam[1] }} days left 🔴 (Urgent!)
+            </li>
+        {% elif exam[1] <= 7 %}
+            <li style="color: orange; font-weight: bold;">
+                {{ exam[0] }} - {{ exam[1] }} days left 🟡 (Prepare Well)
+            </li>
+        {% else %}
+            <li style="color: green; font-weight: bold;">
+                {{ exam[0] }} - {{ exam[1] }} days left 🟢 (On Track)
+            </li>
+        {% endif %}
+    {% endfor %}
+    </ul>
+</div>
+<div class="card">
+    <h2>🤖 Study Buddy Chatbot</h2>
+
+    <div id="chatbox" style="height:200px; overflow-y:auto; border:1px solid #ccc; padding:10px; margin-bottom:10px;"></div>
+
+    <input type="text" id="userInput" placeholder="Ask me something..." style="width:70%;">
+    <button onclick="sendMessage()">Send</button>
+</div>
+<script>
+
+function sendMessage() {
+
+    let userText = document.getElementById("userInput").value;
+
+    if(userText == "") return;
+
+    let chatbox = document.getElementById("chatbox");
+
+    chatbox.innerHTML += "<p><b>You:</b> " + userText + "</p>";
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({message:userText})
+    })
+
+    .then(response => response.json())
+    .then(data => {
+        chatbox.innerHTML += "<p><b>Bot:</b> " + data.reply + "</p>";
+        document.getElementById("userInput").value = "";
+        chatbox.scrollTop = chatbox.scrollHeight;
+    });
+}
+
+</script>
+
+</body>
+</html>
